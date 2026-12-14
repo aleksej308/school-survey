@@ -92,6 +92,16 @@ def check_disk(max_pct):
     return None if pct < max_pct else f"диск занят {pct}% (порог {max_pct}%)"
 
 
+def check_backup_freshness(max_age_h=26):
+    """Свежесть последней копии: если -latest старше 26 часов — cron бэкапа мёртв."""
+    path = "/var/backups/school-survey/school-survey-latest.tar.gz"
+    try:
+        age_h = (time.time() - os.path.getmtime(path)) / 3600
+    except OSError:
+        return "файл последней копии не найден"
+    return None if age_h <= max_age_h else f"последняя копия создана {age_h:.0f} ч назад (порог {max_age_h} ч)"
+
+
 def run_checks(conf):
     results = {}
     for name, url in SITES.items():
@@ -103,6 +113,7 @@ def run_checks(conf):
     for name in CONTAINERS:
         results[f"контейнер:{name}"] = check_container(name)
     results["диск:/"] = check_disk(int(conf.get("DISK_MAX", "85")))
+    results["бэкапы:свежесть"] = check_backup_freshness()
     return results
 
 
