@@ -120,7 +120,14 @@ import urllib.parse, sys
 print('/'.join(urllib.parse.quote(p) for p in sys.argv[1].split('/')))
 " "${YADISK_DIR:-backups/school-survey}")
 
-  upload() { curl -sf -u "$AUTH" -T "$1" "$WEBDAV/$CLOUD_DIR_ENC/$2"; }
+  upload() { # до 4 попыток с паузами — WebDAV Яндекса бывает капризен
+    local src="$1" dst="$2" i
+    for i in 1 2 3 4; do
+      curl -sf --max-time 300 -u "$AUTH" -T "$src" "$WEBDAV/$CLOUD_DIR_ENC/$dst" && return 0
+      sleep 10
+    done
+    return 1
+  }
   # папка уже должна существовать; MKCOL игнорируем (405 «уже есть» — норм)
   curl -s -u "$AUTH" -X MKCOL "$WEBDAV/$CLOUD_DIR_ENC" >/dev/null 2>&1
 
