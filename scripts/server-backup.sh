@@ -128,8 +128,18 @@ print('/'.join(urllib.parse.quote(p) for p in sys.argv[1].split('/')))
     done
     return 1
   }
-  # папка уже должна существовать; MKCOL игнорируем (405 «уже есть» — норм)
-  curl -s -u "$AUTH" -X MKCOL "$WEBDAV/$CLOUD_DIR_ENC" >/dev/null 2>&1
+  # создаём папку и её родителей (если пользователь удалил папку на Диске —
+  # скрипт сам пересоздаст путь); 405 «уже есть» — норм
+  python3 -c "
+import urllib.parse, sys
+enc = '/'.join(urllib.parse.quote(p) for p in sys.argv[1].split('/'))
+path = ''
+for part in enc.split('/'):
+    path += '/' + part
+    print(path)
+" "${YADISK_DIR:-backups/school-survey}" | while read -r dir; do
+    curl -s -u "$AUTH" -X MKCOL "$WEBDAV$dir" >/dev/null 2>&1
+  done
 
   cloud_fail=0
   for f in "$OUT_DIR"/*-latest.tar.gz "$OUT_DIR"/*-latest.sql.gz; do
