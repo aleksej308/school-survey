@@ -164,7 +164,7 @@ def main():
         lines = "\n".join(f"• {k}: {failing[k]}" for k in sorted(to_alert))
         send_telegram(conf,
                       f"🔴 Сервер: приложение НЕДОСТУПНО\nВремя: {stamp}\n\n{lines}"
-                      f"\n\n193.233.245.207 · проверка раз в 15 минут")
+                      f"\n\n45.88.163.244 · проверка раз в 15 минут")
         for k in to_alert:
             state.setdefault("failing", {})[k] = {"sent_at": now, "reason": failing[k]}
         print(stamp, "ALERT:", "; ".join(to_alert))
